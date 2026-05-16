@@ -265,3 +265,19 @@ If you're stuck, email the hiring contact. We'd rather you ask than burn an hour
 ---
 
 Welcome to The Crescent.
+
+
+# Greenroom Applied AI PM Case Study
+
+## Feature: Settlement Readiness Workflow
+
+This prototype focuses on reducing ambiguity and operational trust breakdowns during settlement workflows for independent music venues.
+
+Key additions:
+- Settlement readiness analysis engine
+- Conflict detection for ambiguous deal states
+- Evidence-backed operational guidance
+- Readiness panel integrated into settlement workflow
+
+See:
+- `SETTLEMENT_READINESS_MEMO.md`
