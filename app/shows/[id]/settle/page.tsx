@@ -23,12 +23,14 @@ import {
 } from "@/components/ui/card";
 import { StatusBadge, DealTypeBadge, PlainBadge } from "@/components/ui/badge";
 import { calculateSettlement } from "@/lib/dealMath";
+import { analyzeSettlementReadiness } from "@/lib/settlementReadiness";
 import {
   formatMoney,
   formatShowDateFull,
 } from "@/lib/format";
 import type { Settlement, Recoup } from "@/db/schema";
 import { Logomark } from "@/components/brand/logo";
+import { SettlementReadinessPanel } from "@/components/settlement/settlement-readiness-panel";
 
 const RECOUP_LABELS: Record<Recoup["category"], string> = {
   marketing: "Marketing",
@@ -48,8 +50,17 @@ export default async function SettlePage({
   const data = await getShowById(id);
   if (!data) notFound();
 
-  const { show, artist, deal, ticketSales, expenses, settlement, recoups } =
-    data;
+  const {
+    show,
+    artist,
+    agent,
+    deal,
+    ticketSales,
+    expenses,
+    comps,
+    settlement,
+    recoups,
+  } = data;
 
   if (!deal) {
     return (
@@ -77,6 +88,14 @@ export default async function SettlePage({
   const disputedRecoups = recoups.filter((r) => r.status === "disputed");
   const isDisputed = settlement?.status === "disputed" || settlement?.status === "revised" || !!settlement?.disputedAt;
   const disputedRecoupValue = disputedRecoups.reduce((s, r) => s + r.amount, 0);
+  const readiness = analyzeSettlementReadiness({
+    deal,
+    settlement,
+    expenses,
+    comps,
+    recoups,
+    agent,
+  });
 
   return (
     <div className={`px-12 py-10 max-w-7xl ${isDisputed ? "bg-gradient-to-b from-rose-50/30 via-canvas to-canvas" : ""}`}>
@@ -127,6 +146,8 @@ export default async function SettlePage({
       )}
 
       <div className="space-y-6 mt-6">
+        <SettlementReadinessPanel readiness={readiness} />
+
         {!calc.supported ? (
           <UnsupportedDeal
             dealType={calc.dealType}
